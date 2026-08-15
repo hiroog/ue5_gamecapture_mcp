@@ -1,0 +1,9 @@
+[project]
+name = "ue5_gamecapture_mcp"
+version = "0.1.0"
+description = "Capture the UE5 game screen"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "mcp>=2.0.0",
+]

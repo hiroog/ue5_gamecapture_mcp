@@ -1,0 +1,22 @@
+{
+	"FileVersion" : 3,
+	"FriendlyName" : "RemoteCapturePlugin",
+	"Version" : 1,
+	"VersionName" : "0.1",
+	"CreatedBy" : "flatlib",
+	"CreatedByURL" : "https://github.com/hiroog/ue5_gamecapture_mcp",
+	"CanContainContent" : false,
+	"Description" : "Capture the game screen over TCP",
+	"Category" : "flatlib",
+	"Modules" :
+	[
+		{
+			"Name" : "RemoteCapturePlugin",
+			"Type" : "Runtime",
+			"LoadingPhase" : "Default",
+			"WhitelistPlatforms": [
+				"Win64"
+			]
+		}
+	]
+}
