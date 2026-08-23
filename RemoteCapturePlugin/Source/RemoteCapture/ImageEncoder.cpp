@@ -66,6 +66,7 @@ void	EncodeCapture( TArray<FColor>&& Pixels, int32 Width, int32 Height,
 
 	OutResponse.Meta.Width=  static_cast<uint32>( DstWidth );
 	OutResponse.Meta.Height= static_cast<uint32>( DstHeight );
+	OutResponse.Meta.SetSourceSize( Width, Height );
 	OutResponse.ImageData=   MoveTemp( Encoded );
 	OutResponse.bSuccess=    true;
 

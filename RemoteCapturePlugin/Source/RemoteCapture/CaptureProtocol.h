@@ -41,12 +41,25 @@ enum : uint16 {
 };
 
 // Head of the CMD_RETURN_IMAGE payload. The encoded image follows immediately.
+//
+// Width/Height describe the image as encoded, i.e. after MaxSize has shrunk it.
+// SourceSize carries the game's own backbuffer size so a client can map a spot
+// on the received image back to a window pixel. It goes in what used to be a
+// reserved word, which keeps the struct at 24 bytes: a client built against the
+// older header still parses this payload, it just ignores the field.
 struct FImageMeta {
 	uint32		Width;
 	uint32		Height;
 	uint32		FrameNumber;
-	uint32		Reserved;
+	uint32		SourceSize;		// (SourceHeight<<16) | SourceWidth, 0 when unknown
 	double		TimeSeconds;
+
+	void	SetSourceSize( int32 InWidth, int32 InHeight )
+	{
+		const uint32	ClampedWidth=  static_cast<uint32>( FMath::Clamp( InWidth,  0, 0xFFFF ) );
+		const uint32	ClampedHeight= static_cast<uint32>( FMath::Clamp( InHeight, 0, 0xFFFF ) );
+		SourceSize= (ClampedHeight << 16) | ClampedWidth;
+	}
 };
 static_assert( sizeof(FImageMeta) == 24, "FImageMeta must stay 24 bytes" );
 

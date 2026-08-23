@@ -9,7 +9,7 @@ import time
 MAGIC = 0x52434150  # 'RCAP'
 
 _HEADER = struct.Struct('<IHHII')  # magic, command, param0, data_size, param1
-_META = struct.Struct('<IIIId')    # width, height, frame_number, reserved, time_seconds
+_META = struct.Struct('<IIIId')    # width, height, frame_number, source_size, time_seconds
 
 CMD_NOP = 0
 CMD_CLOSE = 1
@@ -25,14 +25,20 @@ class CaptureError(Exception):
 class CaptureResult:
     """One captured frame plus the metadata needed to line it up with gameplay."""
 
-    __slots__ = ('data', 'width', 'height', 'frame_number', 'time_seconds')
+    __slots__ = ('data', 'width', 'height', 'frame_number', 'time_seconds',
+                 'source_width', 'source_height')
 
-    def __init__(self, data, width, height, frame_number, time_seconds):
+    def __init__(self, data, width, height, frame_number, time_seconds,
+                 source_width=0, source_height=0):
         self.data = data
         self.width = width
         self.height = height
         self.frame_number = frame_number
         self.time_seconds = time_seconds
+        # The game's backbuffer size, before max_size shrank the image.
+        # Zero when the game predates the source-size field.
+        self.source_width = source_width
+        self.source_height = source_height
 
     def save(self, file_name):
         with open(file_name, 'wb') as fp:
@@ -136,8 +142,9 @@ class CaptureAPI:
             if command == CMD_RETURN_IMAGE:
                 if len(body) < _META.size:
                     raise CaptureError('truncated image payload')
-                width, height, frame_number, _reserved, time_seconds = _META.unpack_from(body, 0)
-                return CaptureResult(body[_META.size:], width, height, frame_number, time_seconds)
+                width, height, frame_number, source_size, time_seconds = _META.unpack_from(body, 0)
+                return CaptureResult(body[_META.size:], width, height, frame_number,
+                                     time_seconds, source_size & 0xffff, (source_size >> 16) & 0xffff)
             raise CaptureError('unexpected command %d' % command)
 
     def capture(self, **kwargs):
