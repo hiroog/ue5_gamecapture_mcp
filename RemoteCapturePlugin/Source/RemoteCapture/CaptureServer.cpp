@@ -101,7 +101,7 @@ void	FCaptureConnection::Join()
 		delete Thread;
 		Thread= nullptr;
 	}
-	CloseSocket();
+	DestroySocket();
 }
 
 
@@ -110,6 +110,14 @@ void	FCaptureConnection::CloseSocket()
 	if( Socket ){
 		Socket->Shutdown( ESocketShutdownMode::ReadWrite );
 		Socket->Close();
+	}
+}
+
+
+void	FCaptureConnection::DestroySocket()
+{
+	if( Socket ){
+		CloseSocket();
 		if( ISocketSubsystem* SocketSubsystem= ISocketSubsystem::Get( PLATFORM_SOCKETSUBSYSTEM ) ){
 			SocketSubsystem->DestroySocket( Socket );
 		}
@@ -201,7 +209,7 @@ uint32	FCaptureConnection::Run()
 		}
 	}
 
-	CloseSocket();
+	// The server thread notices this and joins, which closes the socket.
 	bActive.store( false );
 	return	0;
 }
