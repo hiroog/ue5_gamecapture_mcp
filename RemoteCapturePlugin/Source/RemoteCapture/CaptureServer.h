@@ -38,7 +38,10 @@ public:
 	uint32	Run() override;
 
 private:
+	//! Safe while the connection thread runs: unblocks it, keeps the object.
 	void	CloseSocket();
+	//! Only once the connection thread is gone.
+	void	DestroySocket();
 	bool	RecvAll( uint8* Buffer, int32 DataSize );
 	bool	SendAll( const uint8* Buffer, int32 DataSize );
 	bool	HandleCaptureCommand( const FDataHeader& Header, const TArray<uint8>& Payload );
